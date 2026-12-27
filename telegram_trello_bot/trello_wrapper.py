@@ -59,15 +59,24 @@ class Trello:
         result = []
         for board in self._trello.list_boards():
             log.info("Processing board %s ...", board.name)
+            if board.closed:
+                log.info("Board %s is archived. Skipping.", board.name)
+                continue
             for trello_list in board.list_lists():
                 log.info("Processing list %s ...", trello_list.name)
+                if trello_list.closed:
+                    log.info("List %s is archived. Skipping.", trello_list.name)
+                    continue
                 for card in trello_list.list_cards():
                     # Skip cards without due dates
                     if not card.due_date:
-                        log.debug("%s doesn't have due date set. Skipping.", card.name)
+                        log.info("%s doesn't have due date set. Skipping.", card.name)
                         continue
                     if card.is_due_complete:
-                        log.debug("%s is already done. Skipping.", card.name)
+                        log.info("%s is already done. Skipping.", card.name)
+                        continue
+                    if card.closed:
+                        log.info("%s is already archived. Skipping.", card.name)
                         continue
                     due_date = arrow.get(card.due_date)
                     log.debug("%s has date %s", card.name, due_date)
