@@ -134,3 +134,6 @@ timestamp
 
 # Local configuration
 config.toml
+
+# Local shell script
+telegram_trello_bot.sh
